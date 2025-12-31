@@ -25,6 +25,11 @@ services:
       db:
         condition: service_healthy
   
+  redis:
+      image: redis:latest
+      ports:
+        - "6379:6379"
+
   nginx:
     build:
       context: ./nginx
@@ -48,8 +53,39 @@ services:
       - "8000:8000"
     environment:
       DB_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
     depends_on:
       - db
+      - redis
+  
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["celery", "-A", "app.celery_app:celery", "worker", "-l", "INFO", "--concurrency=2"]
+    volumes:
+      - ./backend:/app
+    environment:
+      DB_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    depends_on:
+      - redis
+
+  celery_beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["celery", "-A", "app.celery_app:celery", "beat", "-l", "INFO"]
+    volumes:
+      - ./backend:/app
+    environment:
+      DB_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    depends_on:
+      - redis
 
   frontend:
     build:
@@ -59,8 +95,9 @@ services:
       - ./frontend:/app
       - frontend_node_modules:/app/node_modules
     environment:
-      - HOST=0.0.0.0
-      - PORT=5173
+      HOST: 0.0.0.0
+      PORT: 5173
+      INTERNAL_API_BASE: http://backend:8000
     ports:
       - "8001:5173"
     depends_on:

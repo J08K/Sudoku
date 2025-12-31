@@ -15,7 +15,7 @@
 
 	<footer>
 		<p>
-			visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to learn about SvelteKit
+			Sudoku test app: <a href="https://github.com/J08K/Sudoku">GitHub</a>
 		</p>
 	</footer>
 </div>

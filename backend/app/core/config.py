@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     postgres_server: str = Field("db", env="POSTGRES_SERVER")
     postgres_port: str = Field("5432", env="POSTGRES_PORT")
     postgres_db: str = Field("sudoku", env="POSTGRES_DB")
-    cors_origins: str = Field("http://localhost:8080", env="CORS_ORIGINS")
+    cors_origins: str = Field("localhost:8080,frontend:5173", env="CORS_ORIGINS")
 
     class Config:
         env_prefix = ""

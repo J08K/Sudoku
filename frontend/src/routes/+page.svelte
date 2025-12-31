@@ -1,31 +1,25 @@
 <script>
-	import Counter from './Counter.svelte';
-	import welcome from '$lib/images/svelte-welcome.webp';
-	import welcomeFallback from '$lib/images/svelte-welcome.png';
+	import Game from './Game.svelte';
+
+	let { data } = $props();
 </script>
 
 <svelte:head>
 	<title>Home</title>
-	<meta name="description" content="Svelte demo app" />
+	<meta name="description" content="Sudoku demo app" />
 </svelte:head>
 
 <section>
 	<h1>
-		<span class="welcome">
-			<picture>
-				<source srcset={welcome} type="image/webp" />
-				<img src={welcomeFallback} alt="Welcome" />
-			</picture>
-		</span>
-
-		to your new<br />SvelteKit app
+		Sudoku
 	</h1>
 
 	<h2>
-		try editing <strong>src/routes/+page.svelte</strong>
+		Use <strong>space</strong> to toggle notes, <strong>backspace/delete</strong> to clear cell, and
+		enter numbers directly.
 	</h2>
 
-	<Counter />
+	<Game gameState={data.puzzle}/>
 </section>
 
 <style>
